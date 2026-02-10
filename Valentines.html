@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine's Day</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #ffe6e6;
+  text-align: center;
+  padding: 20px;
+  overflow: hidden;
+}
+
+h1 {
+  color: #b30000;
+  margin-top: 40px;
+}
+
+button {
+  padding: 15px 30px;
+  margin: 15px;
+  font-size: 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  color: white;
+  z-index: 1000;
+}
+
+#yesBtn { background: #e60000; }
+#noBtn { background: #555; position: relative; }
+
+#gifContainer img {
+  width: 200px;
+  border-radius: 12px;
+  position: absolute;
+  transition: all 0.5s ease;
+}
+
+.textMessage {
+  position: absolute;
+  font-size: 18px;
+  font-weight: bold;
+  color: #b30000;
+  background: rgba(255,255,255,0.8);
+  padding: 5px 10px;
+  border-radius: 8px;
+  transition: all 0.5s ease;
+}
+
+canvas { position: fixed; top:0; left:0; pointer-events:none; z-index: 9999; }
+
+.spotify-embed {
+  margin-top: 20px;
+}
+</style>
+</head>
+<body>
+
+<h1>Will You Be My Valentine?</h1>
+
+<!-- Spotify Embed -->
+<div class="spotify-embed">
+<iframe style="border-radius:12px"
+  src="https://open.spotify.com/embed/track/1zFbBrZmJr1Z49HYe84dBg"
+  width="300" height="80" frameborder="0"
+  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture">
+</iframe>
+</div>
+
+<button id="yesBtn">Yes</button>
+<button id="noBtn">No</button>
+
+<div id="gifContainer"></div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+// **DIRECT GIF LINKS (worked tested media.tenor.com versions)**
+
+const gifsNo = [
+  "https://media.tenor.com/sFfnqKQ9AqEAAAAC/sad-emoji.gif",
+  "https://media.tenor.com/fgYL67cDL8sAAAAC/sad-spongebob.gif",
+  "https://media.tenor.com/fcLtzlXkLJxAAAAC/kitty-cat.gif",
+  "https://media.tenor.com/v7fZzL24UTbAAAAC/lerolero-cat.gif",
+  "https://media.tenor.com/iE7EQ7HMQ5rAAAAC/war-cat.gif",
+  "https://media.tenor.com/s0FlGb75tTmAAAAC/cat-gun.gif"
+];
+
+const gifsYes = [
+  "https://media.tenor.com/iyDKR6nMeVpAAAAC/happy-cat.gif",
+  "https://media.tenor.com/pV2Fw2slQ1lAAAAC/cute-cat.gif",
+  "https://media.tenor.com/l4U2NQUccWLAAAAC/celebrate-cat.gif",
+  "https://media.tenor.com/vtAnXWhFlOCAAAAC/party-cat.gif"
+];
+
+// TEXT
+const textsNo = ["arayyy kekkk","arayy","?!?!","wag naman ganyan bossing","💔🥀","waggg poooo"];
+const textsYes = ["Haluhhh?!", "sorry namilit", "sabad sarey"];
+
+const gifContainer = document.getElementById("gifContainer");
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+
+// NO BUTTON
+noBtn.addEventListener("click", () => {
+  // move button
+  const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+  const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 50);
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+
+  // show gif
+  const randomGif = gifsNo[Math.floor(Math.random() * gifsNo.length)];
+  let img = document.createElement("img");
+  img.src = randomGif;
+  img.style.left = Math.random() * (window.innerWidth - 200) + "px";
+  img.style.top = Math.random() * (window.innerHeight - 200) + "px";
+
+  // show text
+  const randomText = textsNo[Math.floor(Math.random() * textsNo.length)];
+  let textEl = document.createElement("div");
+  textEl.className = "textMessage";
+  textEl.textContent = randomText;
+  textEl.style.left = Math.random() * (window.innerWidth - 150) + "px";
+  textEl.style.top = Math.random() * (window.innerHeight - 50) + "px";
+
+  gifContainer.innerHTML = "";
+  gifContainer.appendChild(img);
+  gifContainer.appendChild(textEl);
+});
+
+// YES BUTTON
+yesBtn.addEventListener("click", () => {
+  startConfetti();
+
+  const randomGif = gifsYes[Math.floor(Math.random() * gifsYes.length)];
+  let img = document.createElement("img");
+  img.src = randomGif;
+  img.style.left = Math.random() * (window.innerWidth - 200) + "px";
+  img.style.top = Math.random() * (window.innerHeight - 200) + "px";
+
+  const randomText = textsYes[Math.floor(Math.random() * textsYes.length)];
+  let textEl = document.createElement("div");
+  textEl.className = "textMessage";
+  textEl.textContent = randomText;
+  textEl.style.left = Math.random() * (window.innerWidth - 150) + "px";
+  textEl.style.top = Math.random() * (window.innerHeight - 50) + "px";
+
+  gifContainer.innerHTML = "";
+  gifContainer.appendChild(img);
+  gifContainer.appendChild(textEl);
+});
+
+// CONFETTI
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+let W = window.innerWidth;
+let H = window.innerHeight;
+canvas.width = W;
+canvas.height = H;
+
+let particles = [];
+const colors = ["#e60000","#ff4d4d","#ff1a1a","#ff9999"];
+
+function createParticles(count) {
+  particles = [];
+  for(let i=0; i<count; i++){
+    particles.push({
+      x: Math.random()*W,
+      y: Math.random()*H,
+      r: Math.random()*6+4,
+      d: Math.random()*count,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      tilt: Math.floor(Math.random()*10)-10,
+      tiltAngleIncremental: (Math.random()*0.07)+0.05,
+      tiltAngle: 0
+    });
+  }
+}
+
+function drawParticles(){
+  ctx.clearRect(0,0,W,H);
+  particles.forEach(p => {
+    ctx.beginPath();
+    ctx.lineWidth = p.r/2;
+    ctx.strokeStyle = p.color;
+    ctx.moveTo(p.x + p.tilt + p.r/4, p.y);
+    ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r/4);
+    ctx.stroke();
+  });
+  updateParticles();
+}
+
+function updateParticles(){
+  particles.forEach(p => {
+    p.tiltAngle += p.tiltAngleIncremental;
+    p.y += (Math.cos(p.d) + 3 + p.r/2)/2;
+    p.x += Math.sin(p.d);
+    p.tilt = Math.sin(p.tiltAngle) * 15;
+    if(p.y > H) {
+      p.y = -10;
+      p.x = Math.random()*W;
+    }
+  });
+}
+
+let confettiInterval;
+function startConfetti(){
+  createParticles(100);
+  confettiInterval = setInterval(drawParticles, 20);
+  setTimeout(() => clearInterval(confettiInterval), 5000);
+}
+
+window.addEventListener('resize', () => {
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W;
+  canvas.height = H;
+});
+</script>
+
+</body>
+</html>
